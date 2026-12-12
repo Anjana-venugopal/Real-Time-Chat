@@ -9,6 +9,7 @@ function Chat() {
   const [selectedUser, setSelectedUser] = useState(null);
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
+  const [darkMode, setDarkMode] = useState(false);
   const token = sessionStorage.getItem("token");
 const savedUser = JSON.parse(
   sessionStorage.getItem("sapphireUser") || "null"
@@ -124,7 +125,7 @@ useEffect(() => {
   };
 
   return (
-    <div className="chat-container">
+    <div className={`chat-container ${darkMode ? "dark-mode" : ""}`}>
       <aside className="sidebar">
         <h1>💚 PESTO</h1>
 
@@ -161,13 +162,20 @@ useEffect(() => {
       </aside>
 
       <main className="chat-main">
-        <header className="chat-header">
-          <h2>
-            {selectedUser
-              ? selectedUser.username
-              : "Welcome to PESTO"}
-          </h2>
-        </header>
+  <header className="chat-header">
+    <h2>
+      {selectedUser
+        ? selectedUser.username
+        : "Welcome to PESTO"}
+    </h2>
+
+    <button
+      className="theme-toggle"
+      onClick={() => setDarkMode(!darkMode)}
+    >
+      {darkMode ? "☀️ Light Mode" : "🌙 Dark Mode"}
+    </button>
+  </header>
 
         <div className="chat-messages">
           {!selectedUser ? (

@@ -130,3 +130,79 @@
   border: 1px solid #e5e7eb;
   border-bottom-left-radius: 4px;
 }
+/* PESTO Dark Red Theme */
+
+.sidebar h1 {
+  color: #8b0000;
+}
+
+button {
+  background-color: #8b0000;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #650000;
+}
+
+/* Dark mode */
+
+.dark-mode {
+  background-color: #151515;
+  color: #f5f5f5;
+}
+
+.dark-mode .sidebar {
+  background-color: #202020;
+  color: white;
+}
+
+.dark-mode .chat-main {
+  background-color: #151515;
+  color: white;
+}
+
+.dark-mode .chat-header {
+  background-color: #202020;
+  color: white;
+  border-bottom: 1px solid #444;
+}
+
+.dark-mode .chat-messages {
+  background-color: #151515;
+}
+
+.dark-mode .empty-chat {
+  color: #ccc;
+}
+
+.dark-mode .message-row.received .message-bubble {
+  background-color: #303030;
+  color: white;
+  border: 1px solid #444;
+}
+
+.dark-mode .message-row.sent .message-bubble {
+  background-color: #8b0000;
+  color: white;
+}
+
+.dark-mode input {
+  background-color: #292929;
+  color: white;
+  border: 1px solid #555;
+}
+
+.dark-mode input::placeholder {
+  color: #aaa;
+}
+
+.theme-toggle {
+  background-color: #8b0000;
+  color: white;
+  white-space: nowrap;
+}
