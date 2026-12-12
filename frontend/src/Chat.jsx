@@ -10,6 +10,7 @@ function Chat() {
   const [selectedUser, setSelectedUser] = useState(null);
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
+  const [isOtherUserTyping, setIsOtherUserTyping] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
 
   const token = sessionStorage.getItem("token");
@@ -62,6 +63,23 @@ function Chat() {
 
   // Search registered users
   const searchUsers = async (e) => {
+    // Listen for typing indicator
+useEffect(() => {
+    const handleUserTyping = (data) => {
+        if (
+            selectedUser &&
+            data.userId === selectedUser._id.toString()
+        ) {
+            setIsOtherUserTyping(data.isTyping);
+        }
+    };
+
+    socket.on("userTyping", handleUserTyping);
+
+    return () => {
+        socket.off("userTyping", handleUserTyping);
+    };
+}, [selectedUser]);
     e.preventDefault();
 
     try {
@@ -265,7 +283,17 @@ function Chat() {
                 : "Select a user first"
             }
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            onChange={(e) => {
+    const value = e.target.value;
+    setMessage(value);
+
+    if (selectedUser) {
+        socket.emit(
+            value.trim() ? "typing" : "stopTyping",
+            selectedUser._id
+        );
+    }
+}}
             disabled={!selectedUser}
           />
 
