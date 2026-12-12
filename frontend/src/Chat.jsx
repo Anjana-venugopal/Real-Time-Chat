@@ -43,14 +43,16 @@ function Chat() {
   // Listen for incoming messages
   useEffect(() => {
     const handleReceiveMessage = (newMessage) => {
+      const senderId =
+        typeof newMessage.sender === "string"
+          ? newMessage.sender
+          : newMessage.sender?._id;
+
       if (
         selectedUser &&
-        newMessage.sender === selectedUser._id
+        String(senderId) === String(selectedUser._id)
       ) {
-        setMessages((previous) => [
-          ...previous,
-          newMessage,
-        ]);
+        setMessages((previous) => [...previous, newMessage]);
       }
     };
 
@@ -61,25 +63,28 @@ function Chat() {
     };
   }, [selectedUser]);
 
-  // Search registered users
-  const searchUsers = async (e) => {
-    // Listen for typing indicator
-useEffect(() => {
+  // Listen for typing indicator
+  useEffect(() => {
+    setIsOtherUserTyping(false);
+
     const handleUserTyping = (data) => {
-        if (
-            selectedUser &&
-            data.userId === selectedUser._id.toString()
-        ) {
-            setIsOtherUserTyping(data.isTyping);
-        }
+      if (
+        selectedUser &&
+        String(data.userId) === String(selectedUser._id)
+      ) {
+        setIsOtherUserTyping(data.isTyping);
+      }
     };
 
     socket.on("userTyping", handleUserTyping);
 
     return () => {
-        socket.off("userTyping", handleUserTyping);
+      socket.off("userTyping", handleUserTyping);
     };
-}, [selectedUser]);
+  }, [selectedUser]);
+
+  // Search registered users
+  const searchUsers = async (e) => {
     e.preventDefault();
 
     try {
@@ -92,15 +97,21 @@ useEffect(() => {
         }
       );
 
+      console.log("Search response:", response.data);
       setUsers(response.data.users || []);
+
     } catch (error) {
+      console.error("User search failed:", error);
       alert(error.response?.data?.message || "User search failed");
     }
   };
 
   // Load conversation history
   useEffect(() => {
-    if (!selectedUser) return;
+    if (!selectedUser) {
+      setMessages([]);
+      return;
+    }
 
     const loadMessages = async () => {
       try {
@@ -130,6 +141,8 @@ useEffect(() => {
     if (!message.trim() || !selectedUser) return;
 
     try {
+      socket.emit("stopTyping", selectedUser._id);
+
       const response = await API.post(
         "/api/messages/send",
         {
@@ -244,7 +257,8 @@ useEffect(() => {
                   ? msg.sender
                   : msg.sender?._id;
 
-              const isSentByMe = senderId === currentUserId;
+              const isSentByMe =
+                String(senderId) === String(currentUserId);
 
               return (
                 <div
@@ -290,16 +304,16 @@ useEffect(() => {
             }
             value={message}
             onChange={(e) => {
-    const value = e.target.value;
-    setMessage(value);
+              const value = e.target.value;
+              setMessage(value);
 
-    if (selectedUser) {
-        socket.emit(
-            value.trim() ? "typing" : "stopTyping",
-            selectedUser._id
-        );
-    }
-}}
+              if (selectedUser) {
+                socket.emit(
+                  value.trim() ? "typing" : "stopTyping",
+                  selectedUser._id
+                );
+              }
+            }}
             disabled={!selectedUser}
           />
 
