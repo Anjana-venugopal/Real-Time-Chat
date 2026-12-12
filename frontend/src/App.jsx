@@ -47,9 +47,10 @@ function App() {
       }
     } catch (error) {
       setMessage(
-        error.response?.data?.message ||
-        "Something went wrong. Please try again."
-      );
+  error.response?.data?.message ||
+  error.message ||
+  "Login failed"
+);
     } finally {
       setLoading(false);
     }
