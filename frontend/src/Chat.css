@@ -423,3 +423,13 @@ button:disabled {
 .dark-mode .profile-info strong {
   color: #e7a0b3;
 }
+.typing-indicator {
+    padding: 8px 20px;
+    font-size: 13px;
+    color: #800020;
+    font-style: italic;
+}
+
+.dark-mode .typing-indicator {
+    color: #e7a0b3;
+}

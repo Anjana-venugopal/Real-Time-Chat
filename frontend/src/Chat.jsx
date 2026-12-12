@@ -271,6 +271,12 @@ useEffect(() => {
           )}
         </div>
 
+        {isOtherUserTyping && selectedUser && (
+          <div className="typing-indicator">
+            {selectedUser.username} is typing...
+          </div>
+        )}
+
         <form
           className="message-input-area"
           onSubmit={sendMessage}
