@@ -71,37 +71,34 @@ io.use((socket, next) => {
 
 // Socket.io connection
 io.on("connection", (socket) => {
+   
+io.on("connection", (socket) => {
     console.log("Authenticated user connected:", socket.userId);
 
     // Give each user a private room
     socket.join(socket.userId.toString());
 
+    // Typing started
+    socket.on("typing", (receiverId) => {
+        if (!receiverId) return;
+
+        socket.to(receiverId.toString()).emit("userTyping", {
+            userId: socket.userId.toString(),
+            isTyping: true
+        });
+    });
+
+    // Typing stopped
+    socket.on("stopTyping", (receiverId) => {
+        if (!receiverId) return;
+
+        socket.to(receiverId.toString()).emit("userTyping", {
+            userId: socket.userId.toString(),
+            isTyping: false
+        });
+    });
+
     socket.on("disconnect", () => {
         console.log("User disconnected:", socket.userId);
     });
 });
-
-// Connect database and start server
-const startServer = async () => {
-    try {
-        if (!process.env.MONGODB_URI) {
-            throw new Error("MONGODB_URI is missing in .env file");
-        }
-
-        await mongoose.connect(process.env.MONGODB_URI);
-
-        console.log("MongoDB Atlas connected successfully!");
-
-        const PORT = process.env.PORT || 5000;
-
-        server.listen(PORT, () => {
-            console.log(`Sapphire Chat running on port ${PORT}`);
-        });
-
-    } catch (error) {
-        console.error("Database connection failed:", error.message);
-        process.exit(1);
-    }
-};
-
-startServer();

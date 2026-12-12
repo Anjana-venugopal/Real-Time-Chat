@@ -346,3 +346,80 @@ button:disabled {
     padding: 12px;
   }
 }
+.message-input-area {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 12px;
+}
+
+.message-input-area input {
+  flex: 1;
+  width: 0;
+}
+
+.message-input-area button {
+  width: 100px;
+  flex-shrink: 0;
+}
+/* PESTO PROFILE SECTION */
+
+.profile-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 10px;
+  margin-bottom: 22px;
+  background: #f8eeee;
+  border: 1px solid #ead5dc;
+  border-radius: 12px;
+}
+
+.profile-avatar {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #800020;
+  color: white;
+  font-size: 19px;
+  font-weight: bold;
+  border-radius: 50%;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+}
+
+.profile-info strong {
+  color: #800020;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-info span {
+  font-size: 12px;
+  color: #16834a;
+}
+
+.logout-button {
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+/* DARK MODE PROFILE */
+
+.dark-mode .profile-section {
+  background: #292126;
+  border-color: #44313a;
+}
+
+.dark-mode .profile-info strong {
+  color: #e7a0b3;
+}
