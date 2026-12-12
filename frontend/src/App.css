@@ -98,3 +98,15 @@ form button:hover {
   font-weight: bold;
   cursor: pointer;
 }
+.message {
+  margin-top: 18px;
+  text-align: center;
+  color: #2455a5;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

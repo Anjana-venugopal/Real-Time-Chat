@@ -10,7 +10,7 @@ function App() {
       <div className="auth-card">
 
         <div className="logo">
-          <h1>💎 Sapphire Chat</h1>
+          <h1>Pesto</h1>
           <p>Your conversations, connected.</p>
         </div>
 
@@ -19,7 +19,7 @@ function App() {
           <p>
             {isLogin
               ? "Sign in to continue chatting."
-              : "Join Sapphire Chat today."}
+              : "Join Pesto today."}
           </p>
         </div>
 
