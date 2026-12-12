@@ -130,7 +130,7 @@ router.get("/me", authMiddleware, async (req, res) => {
     }
 });
 
-module.exports = router;
+
 
 // USER LOGIN
 router.post("/login", async (req, res) => {
@@ -193,3 +193,4 @@ router.post("/login", async (req, res) => {
         });
     }
 });
+module.exports = router;
