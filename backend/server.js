@@ -6,6 +6,7 @@ const helmet = require("helmet");
 const mongoose = require("mongoose");
 const rateLimit = require("express-rate-limit");
 const { Server } = require("socket.io");
+const jwt = require("jsonwebtoken");
 require("dotenv").config();
 
 
@@ -19,7 +20,7 @@ const io = new Server(server, {
         methods: ["GET", "POST"]
     }
 });
-
+app.set("io", io);
 // Middleware
 app.use(helmet());
 
@@ -46,11 +47,37 @@ app.get("/", (req, res) => {
 });
 
 // Socket.io connection
+
+// Authenticate Socket.io connections
+io.use((socket, next) => {
+    const token = socket.handshake.auth.token;
+
+    if (!token) {
+        return next(new Error("Authentication required"));
+    }
+
+    try {
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET
+        );
+
+        socket.userId = decoded.userId;
+        next();
+    } catch (error) {
+        next(new Error("Invalid authentication token"));
+    }
+});
+
+// Socket.io connection
 io.on("connection", (socket) => {
-    console.log("A user connected:", socket.id);
+    console.log("Authenticated user connected:", socket.userId);
+
+    // Give each user a private room
+    socket.join(socket.userId.toString());
 
     socket.on("disconnect", () => {
-        console.log("A user disconnected:", socket.id);
+        console.log("User disconnected:", socket.userId);
     });
 });
 

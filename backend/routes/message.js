@@ -37,6 +37,9 @@ router.post("/send", authMiddleware, async (req, res) => {
       receiver: receiverId,
       content: content.trim()
     });
+    const io = req.app.get("io");
+
+io.to(receiverId.toString()).emit("receiveMessage", newMessage);
 
     res.status(201).json({
       message: "Message sent successfully",

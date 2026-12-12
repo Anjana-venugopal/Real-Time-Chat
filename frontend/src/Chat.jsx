@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import "./Chat.css";
 import API from "./api/axios";
-
+import socket from "./socket";
 function Chat() {
   const [search, setSearch] = useState("");
   const [users, setUsers] = useState([]);
@@ -11,7 +11,38 @@ function Chat() {
   const [messages, setMessages] = useState([]);
 
   const token = sessionStorage.getItem("token");
+// Connect to Socket.io
+useEffect(() => {
+  if (!token) return;
 
+  socket.auth = { token };
+  socket.connect();
+
+  return () => {
+    socket.disconnect();
+  };
+}, [token]);
+
+// Listen for incoming messages
+useEffect(() => {
+  const handleReceiveMessage = (newMessage) => {
+    if (
+      selectedUser &&
+      newMessage.sender === selectedUser._id
+    ) {
+      setMessages((previous) => [
+        ...previous,
+        newMessage,
+      ]);
+    }
+  };
+
+  socket.on("receiveMessage", handleReceiveMessage);
+
+  return () => {
+    socket.off("receiveMessage", handleReceiveMessage);
+  };
+}, [selectedUser]);
   // Search registered users
   const searchUsers = async (e) => {
     e.preventDefault();
