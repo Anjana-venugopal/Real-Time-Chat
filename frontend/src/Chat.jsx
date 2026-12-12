@@ -127,7 +127,7 @@ useEffect(() => {
   return (
     <div className={`chat-container ${darkMode ? "dark-mode" : ""}`}>
       <aside className="sidebar">
-        <h1>💚 PESTO</h1>
+        <h1> PESTO</h1>
 
         <form onSubmit={searchUsers}>
           <input
