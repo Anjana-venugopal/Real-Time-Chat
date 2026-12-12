@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./Chat.css";
 import API from "./api/axios";
 
@@ -10,12 +10,13 @@ function Chat() {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
 
+  const token = sessionStorage.getItem("token");
+
+  // Search registered users
   const searchUsers = async (e) => {
     e.preventDefault();
 
     try {
-      const token = sessionStorage.getItem("token");
-
       const response = await API.get(
         `/api/users/search?q=${encodeURIComponent(search)}`,
         {
@@ -27,20 +28,64 @@ function Chat() {
 
       setUsers(response.data.users || []);
     } catch (error) {
-      console.error("User search failed:", error);
-      alert(
-        error.response?.data?.message || "Could not search users."
-      );
+      alert(error.response?.data?.message || "User search failed");
     }
   };
 
-  const sendMessage = (e) => {
+  // Load conversation history
+  useEffect(() => {
+    if (!selectedUser) return;
+
+    const loadMessages = async () => {
+      try {
+        const response = await API.get(
+          `/api/messages/${selectedUser._id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        setMessages(response.data.messages || []);
+      } catch (error) {
+        console.error("Loading messages failed:", error);
+        alert("Could not load conversation.");
+      }
+    };
+
+    loadMessages();
+  }, [selectedUser, token]);
+
+  // Send and save message
+  const sendMessage = async (e) => {
     e.preventDefault();
 
     if (!message.trim() || !selectedUser) return;
 
-    setMessages([...messages, message.trim()]);
-    setMessage("");
+    try {
+      const response = await API.post(
+        "/api/messages/send",
+        {
+          receiverId: selectedUser._id,
+          content: message.trim(),
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      setMessages((previous) => [
+        ...previous,
+        response.data.data,
+      ]);
+
+      setMessage("");
+    } catch (error) {
+      alert(error.response?.data?.message || "Message could not be sent.");
+    }
   };
 
   return (
@@ -64,10 +109,7 @@ function Chat() {
         {users.map((user) => (
           <div
             key={user._id}
-            onClick={() => {
-              setSelectedUser(user);
-              setMessages([]);
-            }}
+            onClick={() => setSelectedUser(user)}
             style={{
               padding: "12px",
               cursor: "pointer",
@@ -96,16 +138,18 @@ function Chat() {
           {!selectedUser ? (
             <div className="empty-chat">
               <h2>Find someone to chat with!</h2>
-              <p>Search for registered PESTO users.</p>
+              <p>Select a user to start chatting.</p>
             </div>
           ) : messages.length === 0 ? (
             <div className="empty-chat">
               <h2>Start a conversation</h2>
-              <p>Send your first message!</p>
+              <p>Your messages will be saved.</p>
             </div>
           ) : (
-            messages.map((msg, index) => (
-              <p key={index}>{msg}</p>
+            messages.map((msg) => (
+              <div key={msg._id}>
+                <p>{msg.content}</p>
+              </div>
             ))
           )}
         </div>
