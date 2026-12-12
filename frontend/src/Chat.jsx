@@ -9,9 +9,13 @@ function Chat() {
   const [selectedUser, setSelectedUser] = useState(null);
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
-
   const token = sessionStorage.getItem("token");
-// Connect to Socket.io
+const savedUser = JSON.parse(
+  sessionStorage.getItem("sapphireUser") || "null"
+);
+
+const currentUserId = savedUser?.id || savedUser?._id;
+  // Connect to Socket.io
 useEffect(() => {
   if (!token) return;
 
@@ -177,11 +181,27 @@ useEffect(() => {
               <p>Your messages will be saved.</p>
             </div>
           ) : (
-            messages.map((msg) => (
-              <div key={msg._id}>
-                <p>{msg.content}</p>
-              </div>
-            ))
+            messages.map((msg) => {
+  const senderId =
+    typeof msg.sender === "string"
+      ? msg.sender
+      : msg.sender?._id;
+
+  const isSentByMe = senderId === currentUserId;
+
+  return (
+    <div
+      key={msg._id}
+      className={`message-row ${
+        isSentByMe ? "sent" : "received"
+      }`}
+    >
+      <div className="message-bubble">
+        {msg.content}
+      </div>
+    </div>
+  );
+})
           )}
         </div>
 
