@@ -3,6 +3,7 @@ const express = require("express");
 const http = require("http");
 const cors = require("cors");
 const helmet = require("helmet");
+const mongoose = require("mongoose");
 const rateLimit = require("express-rate-limit");
 const { Server } = require("socket.io");
 require("dotenv").config();
@@ -36,7 +37,8 @@ app.use(rateLimit({
 app.get("/", (req, res) => {
     res.json({
         message: "Welcome to Sapphire Chat API!",
-        status: "Server is running"
+        status: "Server is running",
+        database: "Connected"
     });
 });
 
@@ -49,9 +51,27 @@ io.on("connection", (socket) => {
     });
 });
 
-// Start server
-const PORT = process.env.PORT || 5000;
+// Connect database and start server
+const startServer = async () => {
+    try {
+        if (!process.env.MONGODB_URI) {
+            throw new Error("MONGODB_URI is missing in .env file");
+        }
 
-server.listen(PORT, () => {
-    console.log(`Sapphire Chat server running on port ${PORT}`);
-});
+        await mongoose.connect(process.env.MONGODB_URI);
+
+        console.log("MongoDB Atlas connected successfully!");
+
+        const PORT = process.env.PORT || 5000;
+
+        server.listen(PORT, () => {
+            console.log(`Sapphire Chat running on port ${PORT}`);
+        });
+
+    } catch (error) {
+        console.error("Database connection failed:", error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
