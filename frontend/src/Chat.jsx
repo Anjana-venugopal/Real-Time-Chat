@@ -204,23 +204,35 @@ function Chat() {
 
         <h3>Users</h3>
 
-        {users.map((user) => (
-          <div
-            key={user._id}
-            onClick={() => setSelectedUser(user)}
-            style={{
-              padding: "12px",
-              cursor: "pointer",
-              background:
-                selectedUser?._id === user._id
-                  ? "#e0f2ef"
-                  : "transparent",
-              borderRadius: "8px",
-            }}
-          >
-            {user.username}
-          </div>
-        ))}
+       {users.map((user) => (
+  <div
+    key={user._id}
+    onClick={() => setSelectedUser(user)}
+    style={{
+      padding: "12px",
+      cursor: "pointer",
+      background:
+        selectedUser?._id === user._id
+          ? "#e0f2ef"
+          : "transparent",
+      borderRadius: "8px",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "space-between",
+    }}
+  >
+    <span>{user.username}</span>
+
+    <span
+      style={{
+        width: "10px",
+        height: "10px",
+        borderRadius: "50%",
+        backgroundColor: user.isOnline ? "#22c55e" : "#9ca3af",
+      }}
+    />
+  </div>
+))}
       </aside>
 
       <main className="chat-main">
@@ -235,7 +247,7 @@ function Chat() {
             className="theme-toggle"
             onClick={() => setDarkMode(!darkMode)}
           >
-            {darkMode ? "☀️ Light Mode" : "🌙 Dark Mode"}
+            {darkMode ? "Light Mode" : "Dark Mode"}
           </button>
         </header>
 
