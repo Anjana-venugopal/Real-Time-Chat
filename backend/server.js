@@ -7,7 +7,7 @@ const rateLimit = require("express-rate-limit");
 const { Server } = require("socket.io");
 const jwt = require("jsonwebtoken");
 require("dotenv").config();
-
+const User = require("./models/User");
 
 const app = express();
 const server = http.createServer(app);
@@ -71,7 +71,9 @@ io.use((socket, next) => {
 // Socket.io connection
 io.on("connection", (socket) => {
     console.log("Authenticated user connected:", socket.userId);
-
+User.findByIdAndUpdate(socket.userId, {
+    isOnline: true
+}).catch(console.error);
     // Join private room
     socket.join(socket.userId.toString());
 
@@ -95,10 +97,23 @@ io.on("connection", (socket) => {
         });
     });
 
-    socket.on("disconnect", () => {
+    socket.on("disconnect", async () => {
+    try {
+        const sockets = await io.in(socket.userId).fetchSockets();
+
+        if (sockets.length === 0) {
+            await User.findByIdAndUpdate(socket.userId, {
+                isOnline: false,
+                lastSeen: new Date()
+            });
+        }
+
         console.log("User disconnected:", socket.userId);
-    });
+    } catch (error) {
+        console.error("Error updating offline status:", error);
+    }
 });
+    });
 // Connect database and start server
 const startServer = async () => {
     try {
