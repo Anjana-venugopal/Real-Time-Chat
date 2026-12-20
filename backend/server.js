@@ -11,6 +11,7 @@ const User = require("./models/User");
 
 const app = express();
 app.set("trust proxy", 1);
+console.log("TRUST PROXY SETTING:", app.get("trust proxy"));
 const server = http.createServer(app);
 
 const allowedOrigins = [
