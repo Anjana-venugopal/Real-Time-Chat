@@ -10,6 +10,7 @@ require("dotenv").config();
 const User = require("./models/User");
 
 const app = express();
+app.set("trust proxy", 1);
 const server = http.createServer(app);
 
 const allowedOrigins = [
