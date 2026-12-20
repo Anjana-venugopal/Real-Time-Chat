@@ -211,5 +211,7 @@ MongoDB Atlas is used to store user accounts and chat messages.
 - Voice and video calling.
 - Message editing and deletion.
 - Push notifications.
-
+## For testing 
+email: lily@gmail.com
+password: 123456789
 ## 👩‍
