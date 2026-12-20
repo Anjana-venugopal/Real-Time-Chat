@@ -12,19 +12,26 @@ const User = require("./models/User");
 const app = express();
 const server = http.createServer(app);
 
+const allowedOrigins = [
+    "http://localhost:5173",
+    process.env.FRONTEND_URL
+];
 // Socket.io configuration
 const io = new Server(server, {
     cors: {
-        origin: "http://localhost:5173",
-        methods: ["GET", "POST"]
+        origin: allowedOrigins,
+        methods: ["GET", "POST"],
+        credentials: true
     }
 });
 app.set("io", io);
 // Middleware
 app.use(helmet());
 
+
 app.use(cors({
-    origin: "http://localhost:5173"
+    origin: allowedOrigins,
+    credentials: true
 }));
 
 app.use(express.json());
