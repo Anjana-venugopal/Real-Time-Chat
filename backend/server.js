@@ -76,7 +76,10 @@ User.findByIdAndUpdate(socket.userId, {
 }).catch(console.error);
     // Join private room
     socket.join(socket.userId.toString());
-
+    io.emit("userStatusChanged", {
+    userId: socket.userId,
+    isOnline: true
+});
     // Typing started
     socket.on("typing", (receiverId) => {
         if (!receiverId) return;
@@ -106,6 +109,10 @@ User.findByIdAndUpdate(socket.userId, {
                 isOnline: false,
                 lastSeen: new Date()
             });
+            io.emit("userStatusChanged", {
+    userId: socket.userId,
+    isOnline: false
+});
         }
 
         console.log("User disconnected:", socket.userId);

@@ -64,7 +64,7 @@ function Chat() {
   }, [selectedUser]);
 
   // Listen for typing indicator
-  useEffect(() => {
+ useEffect(() => {
     setIsOtherUserTyping(false);
 
     const handleUserTyping = (data) => {
@@ -76,10 +76,29 @@ function Chat() {
       }
     };
 
+    const handleUserStatusChanged = (data) => {
+      setUsers((previousUsers) =>
+        previousUsers.map((user) =>
+          String(user._id) === String(data.userId)
+            ? { ...user, isOnline: data.isOnline }
+            : user
+        )
+      );
+
+      setSelectedUser((previousUser) =>
+        previousUser &&
+        String(previousUser._id) === String(data.userId)
+          ? { ...previousUser, isOnline: data.isOnline }
+          : previousUser
+      );
+    };
+
     socket.on("userTyping", handleUserTyping);
+    socket.on("userStatusChanged", handleUserStatusChanged);
 
     return () => {
       socket.off("userTyping", handleUserTyping);
+      socket.off("userStatusChanged", handleUserStatusChanged);
     };
   }, [selectedUser]);
 
